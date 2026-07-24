@@ -30,7 +30,7 @@ router.get("/auth/cerner/login", (req, res) => {
   }
 });
 
-router.get("/auth/cerner/callback", async (req, res) => {
+async function handleCallback(req, res) {
   const { code, state } = req.query;
   if (!pending || state !== pending.state) {
     return res.status(400).json({ error: "missing or mismatched state — restart /auth/cerner/login" });
@@ -48,7 +48,14 @@ router.get("/auth/cerner/callback", async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
-});
+}
+
+router.get("/auth/cerner/callback", handleCallback);
+// Also served at the exact path of the registered sandbox redirect URI
+// (http://localhost:8080/callback) — Cerner will redirect the browser here,
+// not to /auth/cerner/callback, so the server must answer at this path too
+// when CERNER_REDIRECT_URI points at it (see cerner_writeback/README.md).
+router.get("/callback", handleCallback);
 
 router.post("/api/writeback", express.json(), async (req, res) => {
   if (!session) {

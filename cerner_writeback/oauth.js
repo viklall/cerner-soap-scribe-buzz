@@ -68,6 +68,7 @@ function buildAuthorizeUrl({ state, codeChallenge, scope }) {
   url.searchParams.set("state", state);
   url.searchParams.set("code_challenge", codeChallenge);
   url.searchParams.set("code_challenge_method", "S256");
+  url.searchParams.set("aud", fhirBaseUrl());
   return url.toString();
 }
 
