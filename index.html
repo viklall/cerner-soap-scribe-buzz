@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>cerner-soap-scribe — capture</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 480px; margin: 3rem auto; padding: 0 1rem; }
+    button { font-size: 1rem; padding: 0.6rem 1.2rem; margin-right: 0.5rem; }
+    #status { margin-top: 1rem; color: #555; }
+    audio { display: block; margin-top: 1rem; width: 100%; }
+  </style>
+</head>
+<body>
+  <h1>Visit capture</h1>
+  <p>Record the visit, then upload. Diarization / transcription / SOAP drafting happen after upload.</p>
+
+  <button id="recordBtn">Record</button>
+  <button id="stopBtn" disabled>Stop</button>
+  <button id="uploadBtn" disabled>Upload</button>
+
+  <audio id="preview" controls hidden></audio>
+  <p id="status"></p>
+
+  <script src="capture.js"></script>
+</body>
+</html>

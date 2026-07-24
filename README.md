@@ -16,10 +16,30 @@ See the full plan and ASR/diarization option comparison in the team workspace:
 
 ## Status
 
-Scaffolding only — no pipeline code yet. Open questions (note-template format,
-audio capture surface) are tracked in the plan doc above.
+- **Capture (step 1):** working — `index.html` + `capture.js`, browser
+  `MediaRecorder` record/stop/upload flow, posts to `POST /api/visits`.
+  Chosen as a default since no preference was given on the capture surface
+  (web/mobile/upload) — swap out easily if that changes.
+- **Diarize/transcribe/draft (steps 2-4):** not wired up — `pipeline.js` calls
+  out to AWS HealthScribe per the recommendation in
+  `RESEARCH/ASR_DIARIZATION_OPTIONS.md` (its SOAP output is used as-is, no
+  custom template — also no preference given), but there are no AWS
+  credentials in this environment yet, so `processVisit()` throws until
+  those are supplied. See the header comment in `pipeline.js` for exactly
+  what's needed.
+- **Write-back (step 5):** not started — Fizz's piece.
+
+## Run locally
+
+```
+npm install
+npm start
+```
+
+Serves the capture page and `POST /api/visits` on `:3000`. Upload will fail
+until AWS credentials are set (see `pipeline.js`).
 
 ## Ownership
 
-- Steps 1-3 (capture/diarize/transcribe/draft): Bumble
+- Steps 1-4 (capture/diarize/transcribe/draft): Bumble
 - Step 5 (Cerner OAuth + write-back): Fizz — sandbox Client ID already registered.

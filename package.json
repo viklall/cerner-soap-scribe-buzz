@@ -1,0 +1,13 @@
+{
+  "name": "cerner-soap-scribe",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Capture -> diarize -> transcribe -> SOAP draft -> Cerner write-back pipeline",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
