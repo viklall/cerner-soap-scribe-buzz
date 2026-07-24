@@ -27,7 +27,12 @@ See the full plan and ASR/diarization option comparison in the team workspace:
   credentials in this environment yet, so `processVisit()` throws until
   those are supplied. See the header comment in `pipeline.js` for exactly
   what's needed.
-- **Write-back (step 5):** not started — Fizz's piece.
+- **Write-back (step 5):** working — `cerner_writeback/` implements SMART-on-FHIR
+  OAuth (authorization-code + PKCE, no client secret) and posts the SOAP note
+  as a FHIR `DocumentReference`. Blocked on two registration details not yet
+  in the workspace: `CERNER_TENANT_ID` and `CERNER_REDIRECT_URI` (see
+  `cerner_writeback/README.md`) — the routes return clean errors until those
+  are set, rather than guessing.
 
 ## Run locally
 
@@ -36,8 +41,11 @@ npm install
 npm start
 ```
 
-Serves the capture page and `POST /api/visits` on `:3000`. Upload will fail
-until AWS credentials are set (see `pipeline.js`).
+Serves the capture page and `POST /api/visits` on `:3000`, plus the
+Cerner write-back routes (`/auth/cerner/login`, `/auth/cerner/callback`,
+`POST /api/writeback`). Upload will fail until AWS credentials are set (see
+`pipeline.js`); write-back will fail until `CERNER_TENANT_ID` and
+`CERNER_REDIRECT_URI` are set (see `cerner_writeback/README.md`).
 
 ## Ownership
 
