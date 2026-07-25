@@ -22,6 +22,17 @@
   <audio id="preview" controls hidden></audio>
   <p id="status"></p>
 
+  <div id="noteSection" hidden>
+    <h2>SOAP note draft</h2>
+    <textarea id="noteText" rows="14" style="width: 100%; font-family: monospace;"></textarea>
+    <p>
+      <a id="connectLink" href="/auth/cerner/login" target="_blank">Connect to Cerner</a>
+      &nbsp;|&nbsp;
+      <button id="pushBtn">Push to Cerner</button>
+    </p>
+    <p id="pushStatus"></p>
+  </div>
+
   <script src="capture.js"></script>
 </body>
 </html>
