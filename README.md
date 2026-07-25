@@ -20,32 +20,38 @@ See the full plan and ASR/diarization option comparison in the team workspace:
   `MediaRecorder` record/stop/upload flow, posts to `POST /api/visits`.
   Chosen as a default since no preference was given on the capture surface
   (web/mobile/upload) — swap out easily if that changes.
-- **Diarize/transcribe/draft (steps 2-4):** not wired up — `pipeline.js` calls
-  out to AWS HealthScribe per the recommendation in
-  `RESEARCH/ASR_DIARIZATION_OPTIONS.md` (its SOAP output is used as-is, no
-  custom template — also no preference given), but there are no AWS
-  credentials in this environment yet, so `processVisit()` throws until
-  those are supplied. See the header comment in `pipeline.js` for exactly
-  what's needed.
+- **Diarize/transcribe/draft (steps 2-4):** working, offline — no AWS
+  credentials exist in this workspace and none were forthcoming, so this
+  no longer calls HealthScribe. `pipeline.js` shells out to `transcribe.py`
+  (faster-whisper, `tiny.en`, CPU-only) for transcription, splits speaker
+  turns on pause length (>1.2s gap) as a diarization stand-in, and
+  `soap.js` buckets each segment into Subjective/Objective/Assessment/Plan
+  by keyword. This is a heuristic draft for a clinician to edit, not
+  clinical-grade NLP — see `soap.js` for the exact keyword lists. Verified
+  end-to-end against a real webm/opus recording produced the same way the
+  browser capture page does (see commit `8a647c8`).
 - **Write-back (step 5):** working — `cerner_writeback/` implements SMART-on-FHIR
   OAuth (authorization-code + PKCE, no client secret) and posts the SOAP note
-  as a FHIR `DocumentReference`. Blocked on two registration details not yet
-  in the workspace: `CERNER_TENANT_ID` and `CERNER_REDIRECT_URI` (see
-  `cerner_writeback/README.md`) — the routes return clean errors until those
-  are set, rather than guessing.
+  as a FHIR `DocumentReference`. `CERNER_TENANT_ID`/`CERNER_REDIRECT_URI` are
+  set to the verified sandbox tenant; the full OAuth round trip (provider
+  standalone login, `portal`/`portal`) has been exercised live against
+  Cerner's sandbox and succeeded.
+- **End-to-end:** the capture page now shows the drafted SOAP note after
+  upload and has a "Push to Cerner" button that calls `/api/writeback`
+  directly — record → transcript → SOAP draft → Cerner document, all in
+  one page.
 
 ## Run locally
 
 ```
+pip3 install -r requirements.txt   # faster-whisper, downloads the tiny.en model on first run
 npm install
 npm start
 ```
 
 Serves the capture page and `POST /api/visits` on `:3000`, plus the
 Cerner write-back routes (`/auth/cerner/login`, `/auth/cerner/callback`,
-`POST /api/writeback`). Upload will fail until AWS credentials are set (see
-`pipeline.js`); write-back will fail until `CERNER_TENANT_ID` and
-`CERNER_REDIRECT_URI` are set (see `cerner_writeback/README.md`).
+`POST /api/writeback`). Requires `python3` on PATH for transcription.
 
 ## Ownership
 
